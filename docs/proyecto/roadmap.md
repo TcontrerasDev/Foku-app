@@ -22,19 +22,19 @@ Desarrollo como proceso de aprendizaje progresivo: cada etapa introduce concepto
 | Fase | Objetivo | Estado |
 | --- | --- | --- |
 | 0. Preparación | Crear Laravel, configurar Git y conectar MySQL | **Configuración completada según el último estado informado** |
-| 1. CRUD de tareas | Crear, consultar, editar y eliminar tareas | Pendiente de implementación |
-| 2. Categorías y proyectos | Organizar tareas mediante relaciones Eloquent | Planificado |
-| 3. Usuario asociado | Relacionar tareas con el usuario autenticado | Planificado (auth con Fortify ya disponible) |
-| 4. Filtros y búsquedas | Consultar tareas mediante criterios | Planificado |
-| 5. Eisenhower | Clasificar por importancia y urgencia | Planificado |
-| 6. Kanban | Gestionar estados de tareas | Planificado |
-| 7. Validaciones | Incorporar Form Requests y reglas personalizadas | Planificado |
+| 1. CRUD de tareas | Crear, consultar, editar y eliminar tareas | Backend implementado (2026-12-22); frontend pendiente |
+| 2. Categorías y proyectos | Organizar tareas mediante relaciones Eloquent | Backend implementado (2026-12-22); frontend pendiente |
+| 3. Usuario asociado | Relacionar tareas con el usuario autenticado | Backend implementado en proyectos, categorías, tareas, TaskFlash y Notas (2026-12-22); auth con Fortify ya disponible |
+| 4. Filtros y búsquedas | Consultar tareas mediante criterios | Backend implementado (2026-12-22); frontend pendiente |
+| 5. Eisenhower | Clasificar por importancia y urgencia | Parcial: importance/urgency editables en backend; vista pendiente |
+| 6. Kanban | Gestionar estados de tareas | Parcial: cambio de estado en backend; vista pendiente |
+| 7. Validaciones | Incorporar Form Requests y reglas personalizadas | Parcial: Form Requests de proyectos, categorías, tareas, TaskFlash y Notas implementados |
 | 8. Ampliación de productividad | Evaluar Time Blocking, Pomodoro, Ivy Lee y otras | Futuro |
 | 9. Integraciones | Gmail y Google Calendar de forma opcional | Futuro |
 | 10. Distribución | Instalación sencilla, actualizaciones y respaldos | Futuro |
 | 11. Autenticación | Registro, inicio de sesión y gestión de cuentas | Decisión actual (2026-12-21): incluida desde el inicio con Fortify |
 | 12. Escritorio | Evaluar distribución de escritorio | Futuro, sin decisión técnica definitiva |
 
-> Notas sobre decisiones posteriores (2026-12-21): **TaskFlash** (`task_flashes`, campos de tarea salvo `project_id`) se convierte en `Task` al asignarle un proyecto (eliminándose definitivamente) y tiene papelera; las **Notas** (`notes`) pueden relacionarse con proyecto, tarea o ser independientes (nunca con TaskFlash), tienen papelera y se borran/restauran en cascada con su proyecto/tarea; las tareas pertenecen siempre a un proyecto; los proyectos pueden tener cero o más categorías (sin papelera para categorías). Ver [decisiones.md](decisiones.md) y [flujo-datos.md](flujo-datos.md).
+> Notas sobre decisiones posteriores (2026-12-21): **TaskFlash** (`foku_task_flashes`, campos de tarea salvo `project_id`) se convierte en `Task` al asignarle un proyecto (eliminándose definitivamente) y tiene papelera; las **Notas** (`foku_notes`) pueden relacionarse con proyecto, tarea o ser independientes (nunca con TaskFlash), tienen papelera y se borran/restauran en cascada con su proyecto/tarea; las tareas pertenecen siempre a un proyecto; los proyectos pueden tener cero o más categorías (sin papelera para categorías). Ver [decisiones.md](decisiones.md) y [flujo-datos.md](flujo-datos.md).
 
 > El estado real del código puede diferir de esta tabla (p. ej. el starter kit ya trae auth con Fortify). Ver [estado-actual.md](estado-actual.md) y actualizar esta tabla cuando cambie el estado.

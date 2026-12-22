@@ -1,6 +1,6 @@
 # Flujo de datos: guardar, editar y recuperar
 
-> Estado: **diseño técnico acordado para el núcleo**, pendiente de implementar. El modelo de datos está cerrado; queda por definir el orden/alcance de implementación (ver [decisiones.md](decisiones.md)). Stack: Laravel + Inertia.js + React + TypeScript + Eloquent/MySQL.
+> Estado: **diseño técnico acordado para el núcleo**, implementado en backend (CRUD de proyectos, categorías, tareas, TaskFlash y Notas con sus papeleras, cascadas y conversión de TaskFlash a tarea, más filtros y búsqueda de tareas). Las vistas de productividad están pendientes. El modelo de datos está cerrado (ver [decisiones.md](decisiones.md)). Stack: Laravel + Inertia.js + React + TypeScript + Eloquent/MySQL.
 
 ## Idea central
 
@@ -24,15 +24,15 @@ React recibe props nuevas y vuelve a pintar la vista
 
 ## Modelo de datos acordado (núcleo)
 
-Una sola tabla `tasks` es la **fuente única de verdad** para todas las vistas de tareas (lista, Eisenhower, Kanban).
+Todas las tablas propias de Foku usan el prefijo `foku_`. Una sola tabla `foku_tasks` es la **fuente única de verdad** para todas las vistas de tareas (lista, Eisenhower, Kanban).
 
-### `tasks`
+### `foku_tasks`
 
 | Campo | Tipo | Notas |
 | --- | --- | --- |
 | `id` | bigint PK | Auto-incremental |
 | `user_id` | FK `users.id`, obligatorio | Tarea del usuario autenticado (Fortify) |
-| `project_id` | FK `projects.id`, **obligatorio** | La tarea pertenece a un solo proyecto |
+| `project_id` | FK `foku_projects.id`, **obligatorio** | La tarea pertenece a un solo proyecto |
 | `title` | string | Obligatorio |
 | `description` | text nullable | Opcional |
 | `status` | string / enum | `pending`, `in_progress`, `completed` |
@@ -46,9 +46,9 @@ Una sola tabla `tasks` es la **fuente única de verdad** para todas las vistas d
 
 Índices sugeridos: `(user_id, status)`, `(user_id, is_important, is_urgent)`, `(user_id, project_id)`.
 
-La tarea **no tiene `category_id` ni hereda categoría**: la categoría se obtiene a través de su proyecto (`task → project → categories`).
+La tarea **no tiene `category_id` ni hereda categoría**: la categoría se obtiene a través de su proyecto (`task → project → foku_categories`).
 
-### `projects`
+### `foku_projects`
 
 | Campo | Tipo | Notas |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ La tarea **no tiene `category_id` ni hereda categoría**: la categoría se obtie
 
 Un proyecto puede tener **cero, una o varias categorías** (N:M); no lleva `category_id` directo.
 
-### `categories`
+### `foku_categories`
 
 | Campo | Tipo | Notas |
 | --- | --- | --- |
@@ -70,22 +70,22 @@ Un proyecto puede tener **cero, una o varias categorías** (N:M); no lleva `cate
 | `name` | string | Por ejemplo: freelance, empresa, familia, vida |
 | `created_at` / `updated_at` | timestamps | Sin `deleted_at`: no usa papelera |
 
-Al borrar una categoría se elimina definitivamente su fila y sus filas en `category_project`; los proyectos asociados permanecen intactos.
+Al borrar una categoría se elimina definitivamente su fila y sus filas en `foku_category_project`; los proyectos asociados permanecen intactos.
 
-### `category_project` (tabla pivote N:M)
+### `foku_category_project` (tabla pivote N:M)
 
 | Campo | Tipo | Notas |
 | --- | --- | --- |
-| `category_id` | FK `categories.id` | Categoría |
-| `project_id` | FK `projects.id` | Proyecto |
+| `category_id` | FK `foku_categories.id` | Categoría |
+| `project_id` | FK `foku_projects.id` | Proyecto |
 | `created_at` / `updated_at` | timestamps | Opcional |
 
 - Un proyecto puede tener varias categorías; una categoría puede agrupar varios proyectos.
-- Las **tareas no tienen `category_id` ni heredan categoría**: solo se relacionan con su proyecto. La categoría se consulta a través de la relación `task → project → categories`.
+- Las **tareas no tienen `category_id` ni heredan categoría**: solo se relacionan con su proyecto. La categoría se consulta a través de la relación `task → project → foku_categories`.
 
-### `task_flashes` (TaskFlash / Tareas rápidas) — entidad separada
+### `foku_task_flashes` (TaskFlash / Tareas rápidas) — entidad separada
 
-Mismos campos que `tasks` **excepto `project_id` y `deleted_with_project`**:
+Mismos campos que `foku_tasks` **excepto `project_id` y `deleted_with_project`**:
 
 | Campo | Tipo | Notas |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ Mismos campos que `tasks` **excepto `project_id` y `deleted_with_project`**:
 4. Se redirige a la tarea creada (o a la vista correspondiente) con toast.
 5. Si algo falla, la transacción revierte y la TaskFlash sigue existiendo.
 
-### `notes` (Notas) — entidad separada
+### `foku_notes` (Notas) — entidad separada
 
 | Campo | Tipo | Notas |
 | --- | --- | --- |
@@ -135,9 +135,9 @@ Ejemplo: `GET /tasks` → nombre de ruta `tasks.index`.
 1. **React** navega con `<Link href={index()}>` o carga inicial de la página.
 2. **Laravel** resuelve la ruta (`auth`) y llama a `TaskController@index`.
 3. El controlador consulta Eloquent acotado al usuario autenticado (`$request->user()->tasks()`), aplica filtros/búsqueda desde el query string y ordena/pagina. Los soft-deleted quedan excluidos automáticamente por Eloquent.
-4. Devuelve `Inertia::render('tasks/index', ['tasks' => ...])` con solo los campos necesarios (Resource/DTO o `select` acotado).
+4. Devuelve `Inertia::render('tasks/index', ['tasks' => ..., 'filters' => ..., 'projects' => ...])` con solo los campos necesarios (Resource/DTO o `select` acotado).
 5. **Inertia** entrega las props a la página React, que las pinta. La página no hace `fetch` ni guarda una copia propia.
-6. **Filtros y búsqueda:** el input actualiza el query string con `router.get(index(), { search, status, project_id }, { preserveState: true, replace: true, only: ['tasks'] })`. Laravel vuelve a consultar y solo se reemplaza la prop `tasks`.
+6. **Filtros y búsqueda:** `GET /tasks` valida con `IndexTaskRequest` los query params `search` (busca en título y descripción), `status`, `project_id` (proyecto propio activo), `is_important`, `is_urgent` (`1`/`0`/`true`/`false`), `due_date_from` y `due_date_to` (`Y-m-d`, rango inclusivo). Los filtros se combinan con AND; la respuesta incluye `tasks`, `filters` normalizados y `projects` propios activos para la UI. El input actualiza el query string con `router.get(index(), {...}, { preserveState: true, replace: true, only: ['tasks'] })` y Laravel vuelve a consultar.
 
 Otras vistas reutilizan el mismo modelo `Task` con distinta consulta/agrupación:
 
@@ -157,7 +157,7 @@ Otras vistas reutilizan el mismo modelo `Task` con distinta consulta/agrupación
 7. El controlador lanza un toast (`Inertia::flash('toast', [...])`) y redirige con `to_route('tasks.index')` (patrón PRG: Post/Redirect/Get).
 8. Inertia sigue la redirección con un `GET`, Laravel devuelve props frescas y la lista se actualiza sola.
 
-Las **TaskFlash** y las **Notas** tienen sus propios controladores, Form Requests y formularios; no comparten la tabla `tasks`. Las TaskFlash se crean sin proyecto; al asignarles uno se convierten en tarea (ver arriba).
+Las **TaskFlash** y las **Notas** tienen sus propios controladores, Form Requests y formularios; no comparten la tabla `foku_tasks`. Las TaskFlash se crean sin proyecto; al asignarles uno se convierten en tarea (ver arriba).
 
 ## Editar datos (actualizar)
 
@@ -200,12 +200,14 @@ Mismo patrón que las tareas, con efecto en cascada:
 ### Notas
 
 - Mismo patrón: `SoftDeletes`, `GET /notes/trash`, `PATCH /notes/{note}/restore` con `withTrashed()` y `DELETE /notes/{note}/force` con `withTrashed()`.
+- Al crear o editar, el destino opcional se indica con `noteable_type` (`project` o `task`, o `null` para independiente) y `noteable_id`; debe pertenecer al usuario y estar activo, y nunca puede ser una TaskFlash. La relación se guarda con `associate`/`dissociate`, no por asignación masiva.
 - **Borrado en cascada:** al borrar (soft delete) un proyecto o una tarea, sus notas se borran con él y se marcan con `deleted_with_parent = true`. Al restaurar el proyecto o la tarea solo vuelven las notas marcadas; las borradas individualmente antes permanecen en la papelera. Al borrar definitivamente el proyecto o la tarea, sus notas se eliminan definitivamente. En un proyecto, la cascada incluye notas ligadas directamente al proyecto y notas ligadas a sus tareas.
+- **Papelera de notas:** solo muestra notas borradas individualmente (`deleted_with_parent = false`) y con un padre activo o independientes; las notas borradas en cascada o cuyo padre está en la papelera no se restauran ni eliminan individualmente desde la papelera de notas (se gestionan desde la papelera del padre).
 
 ### Categorías
 
 - No usan soft deletes ni papelera.
-- **Eliminar:** `DELETE /categories/{category}` elimina definitivamente la categoría y sus filas en `category_project`; los proyectos asociados no se borran.
+- **Eliminar:** `DELETE /categories/{category}` elimina definitivamente la categoría y sus filas en `foku_category_project`; los proyectos asociados no se borran.
 
 ## Seguridad y validación
 
@@ -227,7 +229,7 @@ app/
 └── Policies/TaskPolicy.php
 database/
 ├── factories/TaskFactory.php
-└── migrations/xxxx_create_tasks_table.php
+└── migrations/xxxx_create_foku_tasks_table.php
 resources/js/
 ├── components/tasks/...        # TaskForm, TaskCard, filtros, papelera
 ├── pages/tasks/index.tsx
@@ -240,7 +242,7 @@ tests/Feature/Tasks/TaskCrudTest.php
 tests/Feature/Tasks/TaskTrashTest.php
 ```
 
-Proyectos y categorías (Fase 2) añadirán `Project`, `Category`, pivote `category_project`, controladores, Form Requests y páginas; proyectos con papelera en cascada y categorías con borrado permanente. TaskFlash y Notas tendrán sus propios modelos (`TaskFlash`, `Note`), controladores, páginas, rutas (`task-flashes`, `notes`) y papelera.
+Proyectos y categorías (Fase 2) añadirán `Project`, `Category`, pivote `foku_category_project`, controladores, Form Requests y páginas; proyectos con papelera en cascada y categorías con borrado permanente. TaskFlash y Notas tendrán sus propios modelos (`TaskFlash`, `Note`), controladores, páginas, rutas (`task-flashes`, `notes`) y papelera.
 
 Rutas previstas de tareas:
 
@@ -264,10 +266,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 ## Decisiones confirmadas
 
 - **Usuario:** registro e inicio de sesión desde el inicio (Fortify ya disponible); los registros pertenecen al usuario autenticado.
-- **Campos de tarea:** confirmados los de la tabla de `tasks`.
-- **Categorías/proyectos:** los proyectos pueden pertenecer a cero, una o varias categorías (N:M mediante `category_project`); las categorías no usan papelera y su borrado es definitivo. Las tareas no heredan categoría y solo se conectan con su proyecto. Toda tarea pertenece a un solo proyecto; los tableros pueden mostrar todas las tareas o filtrar por proyecto.
+- **Campos de tarea:** confirmados los de la tabla de `foku_tasks`.
+- **Categorías/proyectos:** los proyectos pueden pertenecer a cero, una o varias categorías (N:M mediante `foku_category_project`); las categorías no usan papelera y su borrado es definitivo. Las tareas no heredan categoría y solo se conectan con su proyecto. Toda tarea pertenece a un solo proyecto; los tableros pueden mostrar todas las tareas o filtrar por proyecto.
 - **TaskFlash:** entidad separada con los mismos campos que una tarea salvo `project_id`; al conectarla con un proyecto se convierte en una `Task` normal y la TaskFlash se elimina definitivamente. Tiene papelera, restauración y borrado definitivo.
-- **Notas:** entidad separada (`notes`) relacionable opcionalmente con un proyecto o una tarea, o independiente (nunca con TaskFlash); con papelera, restauración y borrado definitivo. Se borran en cascada con su proyecto/tarea y se restauran con él.
+- **Notas:** entidad separada (`foku_notes`) relacionable opcionalmente con un proyecto o una tarea, o independiente (nunca con TaskFlash); con papelera, restauración y borrado definitivo. Se borran en cascada con su proyecto/tarea y se restauran con él.
 - **Borrado:** soft deletes con papelera, restauración y borrado definitivo para tareas, proyectos, TaskFlash y Notas. En proyectos, borrado/restauración/borrado definitivo en cascada sobre sus tareas y notas; al restaurar un proyecto solo vuelven las tareas y notas borradas con él. Categorías: borrado definitivo sin papelera.
 
 ## Decisiones aún pendientes

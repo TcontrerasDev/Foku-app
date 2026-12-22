@@ -32,7 +32,7 @@
 
 ### TaskFlash (Tareas rápidas / flash)
 
-- Entidad separada: modelo `TaskFlash`, tabla `task_flashes`.
+- Entidad separada: modelo `TaskFlash`, tabla `foku_task_flashes`.
 - **Mismos campos que una tarea** (`title`, `description`, `status`, `is_important`, `is_urgent`, `due_date`, `completed_at`, `user_id`, timestamps) **excepto `project_id`** (y sin `deleted_with_project`).
 - Conceptualmente es **más un estado** que una entidad final: al conectarla con un proyecto **se convierte en una tarea normal** (`Task`), igual a las demás.
 - **Conversión:** al asignarle un proyecto se crea la tarea con los mismos datos y `project_id`; la TaskFlash **se elimina definitivamente** al convertirse (no se conserva registro de conversión ni aparece en papelera). El flujo se implementará en transacción.
@@ -40,7 +40,7 @@
 
 ### Notas
 
-- Entidad separada: modelo `Note`, tabla `notes`.
+- Entidad separada: modelo `Note`, tabla `foku_notes`.
 - Campos: `user_id`, `title`, `content`, timestamps y soft deletes (papelera, restauración y borrado definitivo).
 - Pueden relacionarse con:
   - un **proyecto**,

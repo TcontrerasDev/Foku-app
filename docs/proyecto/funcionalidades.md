@@ -4,7 +4,7 @@
 
 ## Funcionalidades principales
 
-### Gestión de tareas (núcleo funcional) — planificado / en construcción
+### Gestión de tareas (núcleo funcional) — backend implementado; frontend pendiente
 
 Como mínimo, una tarea debe poder:
 
@@ -18,23 +18,23 @@ Las **Tareas rápidas** y las **Notas** son entidades separadas, no tareas sin p
 
 Los campos definitivos de una tarea fueron confirmados: `title`, `description` (opcional), `status` (`pending`, `in_progress`, `completed`), `is_important`, `is_urgent`, `due_date` (opcional) y `completed_at` (opcional).
 
-### Asociación de tareas a un usuario — decisión confirmada, planificado
+### Asociación de tareas a un usuario — decisión confirmada, backend implementado
 
-Las tareas se asocian al **usuario autenticado**. Decisión actual: incluir **registro e inicio de sesión desde el inicio**, con una base escalable en el futuro. El documento original posponía la autenticación, pero el repositorio ya incluye **Fortify** (registro, login, recuperación, verificación, 2FA y passkeys), que se reutiliza. La asociación de tareas al usuario sigue pendiente de implementar (ver [estado-actual.md](estado-actual.md)).
+Las tareas se asocian al **usuario autenticado**. Decisión actual: incluir **registro e inicio de sesión desde el inicio**, con una base escalable en el futuro. El documento original posponía la autenticación, pero el repositorio ya incluye **Fortify** (registro, login, recuperación, verificación, 2FA y passkeys), que se reutiliza. El backend ya asocia proyectos, categorías, tareas, TaskFlash y Notas al usuario autenticado (ver [estado-actual.md](estado-actual.md)).
 
-### Categorías y proyectos — planificado
+### Categorías y proyectos — backend implementado; frontend pendiente
 
 - **Categorías:** los proyectos pueden pertenecer a **cero, una o varias categorías** (relación N:M; por ejemplo: freelance, empresa, familia, una categoría "vida" para tareas de la vida diaria). Las categorías **no usan papelera**: se borran definitivamente (los proyectos asociados no se eliminan, solo se pierde la relación).
 - **Proyectos:** agrupan tareas relacionadas con un objetivo, trabajo o resultado. Decisión confirmada: una tarea pertenece a **un solo proyecto** (relación N:1).
 - Las **tareas no heredan categoría**: solo se conectan con su proyecto; la categoría se consulta a través del proyecto.
 
-En los tableros (Kanban, Eisenhower) se podrán ver **todas las tareas al mismo tiempo** o **filtrar por proyecto**. Las relaciones exactas se concretarán al implementar modelos y relaciones Eloquent.
+En los tableros (Kanban, Eisenhower) se podrán ver **todas las tareas al mismo tiempo** o **filtrar por proyecto**. Las relaciones Eloquent ya están implementadas, el backend permite actualizar prioridad y estado de una tarea existente y los filtros/búsqueda de tareas ya existen en backend; faltan las vistas.
 
-### TaskFlash (Tareas rápidas / flash) — planificado
+### TaskFlash (Tareas rápidas / flash) — backend implementado; frontend pendiente
 
-Entidad **separada** (`TaskFlash` / `task_flashes`) con los **mismos campos que una tarea** (`title`, `description`, `status`, `is_important`, `is_urgent`, `due_date`, `completed_at`, `user_id`, timestamps) **excepto `project_id`**. Funciona como un estado previo: al conectarla con un proyecto **se convierte en una tarea normal** igual a las demás; la TaskFlash se **elimina definitivamente** al convertirse (sin duplicar). Tiene papelera, restauración y borrado definitivo.
+Entidad **separada** (`TaskFlash` / `foku_task_flashes`) con los **mismos campos que una tarea** (`title`, `description`, `status`, `is_important`, `is_urgent`, `due_date`, `completed_at`, `user_id`, timestamps) **excepto `project_id`**. Funciona como un estado previo: al conectarla con un proyecto **se convierte en una tarea normal** igual a las demás; la TaskFlash se **elimina definitivamente** al convertirse (sin duplicar). Tiene papelera, restauración y borrado definitivo.
 
-### Papelera de tareas y proyectos — planificado
+### Papelera de tareas, proyectos, TaskFlash y Notas — backend implementado; frontend pendiente
 
 - **Tareas:** borrado lógico (*soft deletes*) con papelera que permite **restaurar** y **borrar definitivamente**.
 - **Proyectos:** mismo comportamiento. Al borrar un proyecto se borran sus tareas asociadas; al restaurarlo, las tareas vuelven; al borrarlo definitivamente, se eliminan también sus tareas.
@@ -42,9 +42,9 @@ Entidad **separada** (`TaskFlash` / `task_flashes`) con los **mismos campos que 
 - **Notas:** soft deletes con papelera, restauración y borrado definitivo. Se borran en cascada con su proyecto o tarea y se restauran con él (solo las borradas en esa cascada; las borradas individualmente antes siguen en papelera).
 - **Categorías:** sin papelera; si se borra una categoría, se borra definitivamente.
 
-### Filtros y búsquedas — planificado
+### Filtros y búsquedas — backend implementado; frontend pendiente
 
-Localizar tareas y reducir resultados según criterios relevantes usando consultas Eloquent. Los filtros definitivos dependerán de los campos disponibles y necesidades que surjan.
+Localizar tareas y reducir resultados según criterios relevantes usando consultas Eloquent. `GET /tasks` acepta `search` (título o descripción), `status`, `project_id` (proyecto propio activo), `is_important`, `is_urgent` (`1`/`0`/`true`/`false`), `due_date_from` y `due_date_to` (`Y-m-d`, rango inclusivo); los filtros se combinan con AND y la respuesta Inertia expone `filters` normalizados y `projects` propios activos. Las tareas ajenas y en papelera quedan excluidas.
 
 ### Vistas de productividad — planificado
 
@@ -54,9 +54,9 @@ Localizar tareas y reducir resultados según criterios relevantes usando consult
 
 Ambas vistas representan y modifican las **mismas entidades** de tareas, sin copias separadas.
 
-### Notas — planificado
+### Notas — backend implementado; frontend pendiente
 
-Entidad **separada** (`Note` / `notes`) con campos `user_id`, `title`, `content`, timestamps y soft deletes. Puede relacionarse con un **proyecto**, con una **tarea individual** o ser **independiente** (relación polimórfica opcional; nunca con TaskFlash). Se borra en cascada con su proyecto/tarea y se restaura con él. Tiene papelera, restauración y borrado definitivo. No se guardan como tareas ni como TaskFlash.
+Entidad **separada** (`Note` / `foku_notes`) con campos `user_id`, `title`, `content`, timestamps y soft deletes. Puede relacionarse con un **proyecto**, con una **tarea individual** o ser **independiente** (relación polimórfica opcional; nunca con TaskFlash). El destino debe ser propio y estar activo. Se borra en cascada con su proyecto/tarea y se restaura con él. Tiene papelera, restauración y borrado definitivo. No se guardan como tareas ni como TaskFlash.
 
 ## Flujo de uso esperado
 
