@@ -6,12 +6,14 @@ use App\Actions\Tasks\DeleteTask;
 use App\Actions\Tasks\ForceDeleteTask;
 use App\Actions\Tasks\ResolveTaskCompletion;
 use App\Actions\Tasks\RestoreTask;
+use App\Http\Requests\Tasks\IndexTaskRequest;
 use App\Http\Requests\Tasks\StoreTaskRequest;
 use App\Http\Requests\Tasks\UpdateTaskRequest;
 use App\Http\Requests\Tasks\UpdateTaskStatusRequest;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -23,13 +25,60 @@ class TaskController extends Controller
     /**
      * Display the user's tasks.
      */
-    public function index(Request $request): Response
+    public function index(IndexTaskRequest $request): Response
     {
         Gate::authorize('viewAny', Task::class);
 
-        $tasks = $request->user()->tasks()
+        $query = $request->user()->tasks()
             ->with('project:id,name')
-            ->whereHas('project')
+            ->whereHas('project');
+
+        $search = $request->searchTerm();
+
+        if ($search !== null) {
+            $query->where(function (Builder $query) use ($search): void {
+                $query->where('title', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        $status = $request->statusFilter();
+
+        if ($status !== null) {
+            $query->where('status', $status->value);
+        }
+
+        $projectId = $request->projectId();
+
+        if ($projectId !== null) {
+            $query->where('project_id', $projectId);
+        }
+
+        $isImportant = $request->isImportant();
+
+        if ($isImportant !== null) {
+            $query->where('is_important', $isImportant);
+        }
+
+        $isUrgent = $request->isUrgent();
+
+        if ($isUrgent !== null) {
+            $query->where('is_urgent', $isUrgent);
+        }
+
+        $dueDateFrom = $request->dueDateFrom();
+
+        if ($dueDateFrom !== null) {
+            $query->whereDate('due_date', '>=', $dueDateFrom);
+        }
+
+        $dueDateTo = $request->dueDateTo();
+
+        if ($dueDateTo !== null) {
+            $query->whereDate('due_date', '<=', $dueDateTo);
+        }
+
+        $tasks = $query
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->get()
@@ -38,6 +87,8 @@ class TaskController extends Controller
 
         return Inertia::render('tasks/index', [
             'tasks' => $tasks,
+            'filters' => $request->filters(),
+            'projects' => $this->projectOptions($request->user()),
         ]);
     }
 
