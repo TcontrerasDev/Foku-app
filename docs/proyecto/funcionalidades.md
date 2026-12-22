@@ -28,7 +28,7 @@ Las tareas se asocian al **usuario autenticado**. Decisión actual: incluir **re
 - **Proyectos:** agrupan tareas relacionadas con un objetivo, trabajo o resultado. Decisión confirmada: una tarea pertenece a **un solo proyecto** (relación N:1).
 - Las **tareas no heredan categoría**: solo se conectan con su proyecto; la categoría se consulta a través del proyecto.
 
-En los tableros (Kanban, Eisenhower) se podrán ver **todas las tareas al mismo tiempo** o **filtrar por proyecto**. Las relaciones Eloquent ya están implementadas, el backend permite actualizar prioridad y estado de una tarea existente y los filtros/búsqueda de tareas ya existen en backend; faltan las vistas.
+En los tableros (Kanban, Eisenhower) se podrán ver **todas las tareas al mismo tiempo** o **filtrar por proyecto**. Las relaciones Eloquent ya están implementadas, el backend permite actualizar prioridad y estado de una tarea existente, los filtros/búsqueda de tareas existen en backend y los endpoints agrupados de Kanban y Eisenhower ya están implementados; faltan las páginas React.
 
 ### TaskFlash (Tareas rápidas / flash) — backend implementado; frontend pendiente
 
@@ -46,11 +46,11 @@ Entidad **separada** (`TaskFlash` / `foku_task_flashes`) con los **mismos campos
 
 Localizar tareas y reducir resultados según criterios relevantes usando consultas Eloquent. `GET /tasks` acepta `search` (título o descripción), `status`, `project_id` (proyecto propio activo), `is_important`, `is_urgent` (`1`/`0`/`true`/`false`), `due_date_from` y `due_date_to` (`Y-m-d`, rango inclusivo); los filtros se combinan con AND y la respuesta Inertia expone `filters` normalizados y `projects` propios activos. Las tareas ajenas y en papelera quedan excluidas.
 
-### Vistas de productividad — planificado
+### Vistas de productividad — backend implementado; frontend pendiente
 
-- **Matriz de Eisenhower:** clasifica por importancia y urgencia; modificar prioridad actualiza la tarea existente, no crea una nueva.
-- **Kanban:** columnas/estados iniciales **Pendiente**, **En progreso**, **Completada**; mover una tarea actualiza el mismo registro, sin duplicados.
-- Ambas vistas pueden mostrar todas las tareas o filtrarse por proyecto.
+- **Matriz de Eisenhower:** clasifica por importancia y urgencia; modificar prioridad actualiza la tarea existente, no crea una nueva. Backend: `GET /tasks/eisenhower` devuelve `quadrants` (`important_urgent`, `important_not_urgent`, `not_important_urgent`, `not_important_not_urgent`), `filters` y `projects`.
+- **Kanban:** columnas/estados iniciales **Pendiente**, **En progreso**, **Completada**; mover una tarea actualiza el mismo registro, sin duplicados. Backend: `GET /tasks/kanban` devuelve `columns` (`pending`, `in_progress`, `completed`), `filters` y `projects`.
+- Ambas vistas pueden mostrar todas las tareas o filtrarse por proyecto, reutilizan los mismos filtros/búsqueda que `GET /tasks` y excluyen tareas borradas, ajenas o de proyectos inactivos. Las columnas/cuadrantes vacíos se devuelven igualmente. Faltan las páginas React.
 
 Ambas vistas representan y modifican las **mismas entidades** de tareas, sin copias separadas.
 
@@ -78,8 +78,8 @@ No todas deben convertirse en módulos independientes ni entrar en la primera ve
 | Herramienta | Rol en Foku | Estado |
 | --- | --- | --- |
 | **GTD simplificado** | Base de organización: bandeja de entrada, tareas, proyectos personales, próximas acciones, revisión de pendientes | Referencia del núcleo |
-| **Matriz de Eisenhower** | Prioridad por importancia y urgencia, sobre las mismas tareas | Planificado |
-| **Kanban** | Seguimiento del estado (Pendiente / En progreso / Completada) | Planificado |
+| **Matriz de Eisenhower** | Prioridad por importancia y urgencia, sobre las mismas tareas | Backend implementado; frontend pendiente |
+| **Kanban** | Seguimiento del estado (Pendiente / En progreso / Completada) | Backend implementado; frontend pendiente |
 | **Time Blocking** | Reservar bloques de tiempo; posible conexión con calendario interno y luego Google Calendar | Futuro |
 | **Pomodoro** | Sesiones de concentración y pausas como apoyo a la ejecución | Futuro / propuesto |
 | **Regla de los dos minutos** | Criterio o sugerencia en el flujo de tareas | No prioritaria |

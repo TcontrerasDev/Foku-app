@@ -26,8 +26,8 @@ Desarrollo como proceso de aprendizaje progresivo: cada etapa introduce concepto
 | 2. Categorías y proyectos | Organizar tareas mediante relaciones Eloquent | Backend implementado (2026-12-22); frontend pendiente |
 | 3. Usuario asociado | Relacionar tareas con el usuario autenticado | Backend implementado en proyectos, categorías, tareas, TaskFlash y Notas (2026-12-22); auth con Fortify ya disponible |
 | 4. Filtros y búsquedas | Consultar tareas mediante criterios | Backend implementado (2026-12-22); frontend pendiente |
-| 5. Eisenhower | Clasificar por importancia y urgencia | Parcial: importance/urgency editables en backend; vista pendiente |
-| 6. Kanban | Gestionar estados de tareas | Parcial: cambio de estado en backend; vista pendiente |
+| 5. Eisenhower | Clasificar por importancia y urgencia | Backend implementado (2026-12-22); frontend pendiente |
+| 6. Kanban | Gestionar estados de tareas | Backend implementado (2026-12-22); frontend pendiente |
 | 7. Validaciones | Incorporar Form Requests y reglas personalizadas | Parcial: Form Requests de proyectos, categorías, tareas, TaskFlash y Notas implementados |
 | 8. Ampliación de productividad | Evaluar Time Blocking, Pomodoro, Ivy Lee y otras | Futuro |
 | 9. Integraciones | Gmail y Google Calendar de forma opcional | Futuro |

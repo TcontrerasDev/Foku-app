@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Tasks\DeleteTask;
+use App\Actions\Tasks\FilterTasks;
 use App\Actions\Tasks\ForceDeleteTask;
 use App\Actions\Tasks\ResolveTaskCompletion;
 use App\Actions\Tasks\RestoreTask;
+use App\Enums\TaskStatus;
 use App\Http\Requests\Tasks\IndexTaskRequest;
 use App\Http\Requests\Tasks\StoreTaskRequest;
 use App\Http\Requests\Tasks\UpdateTaskRequest;
@@ -25,60 +27,11 @@ class TaskController extends Controller
     /**
      * Display the user's tasks.
      */
-    public function index(IndexTaskRequest $request): Response
+    public function index(IndexTaskRequest $request, FilterTasks $filterTasks): Response
     {
         Gate::authorize('viewAny', Task::class);
 
-        $query = $request->user()->tasks()
-            ->with('project:id,name')
-            ->whereHas('project');
-
-        $search = $request->searchTerm();
-
-        if ($search !== null) {
-            $query->where(function (Builder $query) use ($search): void {
-                $query->where('title', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
-            });
-        }
-
-        $status = $request->statusFilter();
-
-        if ($status !== null) {
-            $query->where('status', $status->value);
-        }
-
-        $projectId = $request->projectId();
-
-        if ($projectId !== null) {
-            $query->where('project_id', $projectId);
-        }
-
-        $isImportant = $request->isImportant();
-
-        if ($isImportant !== null) {
-            $query->where('is_important', $isImportant);
-        }
-
-        $isUrgent = $request->isUrgent();
-
-        if ($isUrgent !== null) {
-            $query->where('is_urgent', $isUrgent);
-        }
-
-        $dueDateFrom = $request->dueDateFrom();
-
-        if ($dueDateFrom !== null) {
-            $query->whereDate('due_date', '>=', $dueDateFrom);
-        }
-
-        $dueDateTo = $request->dueDateTo();
-
-        if ($dueDateTo !== null) {
-            $query->whereDate('due_date', '<=', $dueDateTo);
-        }
-
-        $tasks = $query
+        $tasks = $this->taskQuery($request, $filterTasks)
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->get()
@@ -87,6 +40,85 @@ class TaskController extends Controller
 
         return Inertia::render('tasks/index', [
             'tasks' => $tasks,
+            'filters' => $request->filters(),
+            'projects' => $this->projectOptions($request->user()),
+        ]);
+    }
+
+    /**
+     * Display the user's tasks grouped by status for the Kanban board.
+     */
+    public function kanban(IndexTaskRequest $request, FilterTasks $filterTasks): Response
+    {
+        Gate::authorize('viewAny', Task::class);
+
+        $tasks = $this->taskQuery($request, $filterTasks)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $columns = [
+            TaskStatus::Pending->value => $tasks
+                ->filter(fn (Task $task): bool => $task->status === TaskStatus::Pending)
+                ->map(fn (Task $task): array => $this->taskData($task))
+                ->values()
+                ->all(),
+            TaskStatus::InProgress->value => $tasks
+                ->filter(fn (Task $task): bool => $task->status === TaskStatus::InProgress)
+                ->map(fn (Task $task): array => $this->taskData($task))
+                ->values()
+                ->all(),
+            TaskStatus::Completed->value => $tasks
+                ->filter(fn (Task $task): bool => $task->status === TaskStatus::Completed)
+                ->map(fn (Task $task): array => $this->taskData($task))
+                ->values()
+                ->all(),
+        ];
+
+        return Inertia::render('tasks/kanban', [
+            'columns' => $columns,
+            'filters' => $request->filters(),
+            'projects' => $this->projectOptions($request->user()),
+        ]);
+    }
+
+    /**
+     * Display the user's tasks grouped by importance and urgency for the Eisenhower matrix.
+     */
+    public function eisenhower(IndexTaskRequest $request, FilterTasks $filterTasks): Response
+    {
+        Gate::authorize('viewAny', Task::class);
+
+        $tasks = $this->taskQuery($request, $filterTasks)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $quadrants = [
+            'important_urgent' => $tasks
+                ->filter(fn (Task $task): bool => $task->is_important && $task->is_urgent)
+                ->map(fn (Task $task): array => $this->taskData($task))
+                ->values()
+                ->all(),
+            'important_not_urgent' => $tasks
+                ->filter(fn (Task $task): bool => $task->is_important && ! $task->is_urgent)
+                ->map(fn (Task $task): array => $this->taskData($task))
+                ->values()
+                ->all(),
+            'not_important_urgent' => $tasks
+                ->filter(fn (Task $task): bool => ! $task->is_important && $task->is_urgent)
+                ->map(fn (Task $task): array => $this->taskData($task))
+                ->values()
+                ->all(),
+            'not_important_not_urgent' => $tasks
+                ->filter(fn (Task $task): bool => ! $task->is_important && ! $task->is_urgent)
+                ->map(fn (Task $task): array => $this->taskData($task))
+                ->values()
+                ->all(),
+        ];
+
+        return Inertia::render('tasks/eisenhower', [
+            'quadrants' => $quadrants,
             'filters' => $request->filters(),
             'projects' => $this->projectOptions($request->user()),
         ]);
@@ -253,6 +285,20 @@ class TaskController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Task permanently deleted.')]);
 
         return to_route('tasks.trash');
+    }
+
+    /**
+     * Build the filtered query for the user's active tasks.
+     *
+     * @return Builder<Task>
+     */
+    private function taskQuery(IndexTaskRequest $request, FilterTasks $filterTasks): Builder
+    {
+        $query = $request->user()->tasks()->getQuery()
+            ->with('project:id,name')
+            ->whereHas('project');
+
+        return $filterTasks->handle($query, $request->filters());
     }
 
     /**

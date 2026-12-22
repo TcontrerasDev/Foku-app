@@ -1,6 +1,6 @@
 # Flujo de datos: guardar, editar y recuperar
 
-> Estado: **diseño técnico acordado para el núcleo**, implementado en backend (CRUD de proyectos, categorías, tareas, TaskFlash y Notas con sus papeleras, cascadas y conversión de TaskFlash a tarea, más filtros y búsqueda de tareas). Las vistas de productividad están pendientes. El modelo de datos está cerrado (ver [decisiones.md](decisiones.md)). Stack: Laravel + Inertia.js + React + TypeScript + Eloquent/MySQL.
+> Estado: **diseño técnico acordado para el núcleo**, implementado en backend (CRUD de proyectos, categorías, tareas, TaskFlash y Notas con sus papeleras, cascadas y conversión de TaskFlash a tarea, más filtros/búsqueda de tareas y vistas Kanban y Eisenhower en backend). Las páginas React de las vistas de productividad están pendientes. El modelo de datos está cerrado (ver [decisiones.md](decisiones.md)). Stack: Laravel + Inertia.js + React + TypeScript + Eloquent/MySQL.
 
 ## Idea central
 
@@ -139,10 +139,11 @@ Ejemplo: `GET /tasks` → nombre de ruta `tasks.index`.
 5. **Inertia** entrega las props a la página React, que las pinta. La página no hace `fetch` ni guarda una copia propia.
 6. **Filtros y búsqueda:** `GET /tasks` valida con `IndexTaskRequest` los query params `search` (busca en título y descripción), `status`, `project_id` (proyecto propio activo), `is_important`, `is_urgent` (`1`/`0`/`true`/`false`), `due_date_from` y `due_date_to` (`Y-m-d`, rango inclusivo). Los filtros se combinan con AND; la respuesta incluye `tasks`, `filters` normalizados y `projects` propios activos para la UI. El input actualiza el query string con `router.get(index(), {...}, { preserveState: true, replace: true, only: ['tasks'] })` y Laravel vuelve a consultar.
 
-Otras vistas reutilizan el mismo modelo `Task` con distinta consulta/agrupación:
+Otras vistas reutilizan el mismo modelo `Task` con distinta consulta/agrupación y los mismos filtros de `IndexTaskRequest`/`FilterTasks`:
 
-- **Kanban:** `GET /tasks/kanban` agrupa las mismas tareas por `status`. Puede mostrar todas las tareas o filtrar por proyecto.
-- **Eisenhower:** `GET /tasks/eisenhower` agrupa las mismas tareas por `is_important` / `is_urgent`. También permite vista global o por proyecto.
+- **Kanban:** `GET /tasks/kanban` (`tasks.kanban`) agrupa las mismas tareas activas del usuario en `columns` con claves `pending`, `in_progress` y `completed` (siempre presentes, aunque estén vacías). Devuelve también `filters` normalizados y `projects` propios activos; puede mostrar todas las tareas o filtrarse por proyecto.
+- **Eisenhower:** `GET /tasks/eisenhower` (`tasks.eisenhower`) agrupa las mismas tareas en `quadrants` con claves `important_urgent`, `important_not_urgent`, `not_important_urgent` y `not_important_not_urgent` (siempre presentes, aunque estén vacías). Devuelve también `filters` y `projects`; permite vista global o por proyecto.
+- Ambas vistas excluyen tareas borradas, de otros usuarios y de proyectos inactivos, y ordenan cada grupo por `created_at`/`id` descendente.
 - **Dashboard:** puede usar props diferidas (`Inertia::defer(...)`) para resúmenes.
 - **TaskFlash y Notas:** cada una tiene sus propias rutas y controladores (`/task-flashes`, `/notes`), con el mismo patrón de props de Inertia.
 
@@ -250,8 +251,10 @@ Rutas previstas de tareas:
 Route::middleware(['auth', 'verified'])->group(function () {
     // Rutas estáticas antes del resource para que no las capture tasks/{task}
     Route::get('tasks/trash', [TaskController::class, 'trash'])->name('tasks.trash');
+    Route::get('tasks/kanban', [TaskController::class, 'kanban'])->name('tasks.kanban');
+    Route::get('tasks/eisenhower', [TaskController::class, 'eisenhower'])->name('tasks.eisenhower');
 
-    Route::resource('tasks', TaskController::class);
+    Route::resource('tasks', TaskController::class)->except(['show']);
     Route::patch('tasks/{task}/status', [TaskController::class, 'updateStatus'])
         ->name('tasks.status');
     Route::patch('tasks/{task}/restore', [TaskController::class, 'restore'])
