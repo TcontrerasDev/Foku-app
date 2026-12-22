@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Enums\TaskStatus;
+use App\Policies\TaskPolicy;
 use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
+#[UsePolicy(TaskPolicy::class)]
 #[Table('foku_tasks')]
 #[Fillable([
     'project_id',
