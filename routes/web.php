@@ -12,3 +12,5 @@ require __DIR__.'/settings.php';
 require __DIR__.'/projects.php';
 require __DIR__.'/categories.php';
 require __DIR__.'/tasks.php';
+require __DIR__.'/task-flashes.php';
+require __DIR__.'/notes.php';
