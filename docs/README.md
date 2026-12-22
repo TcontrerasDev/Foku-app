@@ -15,6 +15,7 @@ Foku es una aplicación web de **productividad personal**, de código abierto, o
 | [proyecto/esquema-datos.md](proyecto/esquema-datos.md) | Resumen visual final: diagrama entidad-relación, relaciones y reglas de papelera |
 | [proyecto/arquitectura.md](proyecto/arquitectura.md) | Stack, responsabilidades, entorno local, seguridad, integraciones y distribución |
 | [proyecto/roadmap.md](proyecto/roadmap.md) | Plan de aprendizaje/implementación y hoja de ruta consolidada |
+| [proyecto/frontend.md](proyecto/frontend.md) | Ruta de trabajo del frontend: etapas, orden, componentes y decisiones pendientes |
 | [proyecto/decisiones.md](proyecto/decisiones.md) | Decisiones confirmadas, propuestas, pendientes y mantenimiento |
 | [proyecto/estado-actual.md](proyecto/estado-actual.md) | Qué existe hoy en el repositorio vs. qué falta |
 

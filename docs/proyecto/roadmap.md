@@ -37,4 +37,4 @@ Desarrollo como proceso de aprendizaje progresivo: cada etapa introduce concepto
 
 > Notas sobre decisiones posteriores (2026-12-21): **TaskFlash** (`foku_task_flashes`, campos de tarea salvo `project_id`) se convierte en `Task` al asignarle un proyecto (eliminándose definitivamente) y tiene papelera; las **Notas** (`foku_notes`) pueden relacionarse con proyecto, tarea o ser independientes (nunca con TaskFlash), tienen papelera y se borran/restauran en cascada con su proyecto/tarea; las tareas pertenecen siempre a un proyecto; los proyectos pueden tener cero o más categorías (sin papelera para categorías). Ver [decisiones.md](decisiones.md) y [flujo-datos.md](flujo-datos.md).
 
-> El estado real del código puede diferir de esta tabla (p. ej. el starter kit ya trae auth con Fortify). Ver [estado-actual.md](estado-actual.md) y actualizar esta tabla cuando cambie el estado.
+> El estado real del código puede diferir de esta tabla (p. ej. el starter kit ya trae auth con Fortify). Ver [estado-actual.md](estado-actual.md) y actualizar esta tabla cuando cambie el estado. El orden de trabajo propuesto para la parte React está en [frontend.md](frontend.md).
