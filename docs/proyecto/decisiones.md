@@ -43,9 +43,9 @@
 - Entidad separada: modelo `Note`, tabla `foku_notes`.
 - Campos: `user_id`, `title`, `content`, timestamps y soft deletes (papelera, restauración y borrado definitivo).
 - Pueden relacionarse con:
-  - un **proyecto**,
-  - una **tarea individual**,
-  - o ser **independientes** (sin relación).
+    - un **proyecto**,
+    - una **tarea individual**,
+    - o ser **independientes** (sin relación).
 - Relación polimórfica opcional (un solo destino como máximo: proyecto, tarea o ninguno). **No se relacionan con TaskFlash.**
 - **Borrado en cascada:** si se borra el proyecto o la tarea relacionada, sus notas se borran con él (soft delete). Al restaurar el proyecto o la tarea vuelven las notas borradas junto con él; las notas borradas individualmente antes permanecen en la papelera. Al borrar definitivamente el proyecto o la tarea, sus notas se eliminan definitivamente.
 
@@ -59,7 +59,7 @@
 
 ### Papelera
 
-- **Tareas:** borrado lógico (*soft deletes*). La papelera permite **restaurar** y **borrar definitivamente**.
+- **Tareas:** borrado lógico (_soft deletes_). La papelera permite **restaurar** y **borrar definitivamente**.
 - **Proyectos:** funcionan igual (soft deletes, restaurar y borrado definitivo).
 - Al borrar un proyecto se borran (soft delete) **todas las tareas asociadas**; al restaurarlo, **las tareas vuelven**.
 - Al restaurar un proyecto **solo vuelven las tareas borradas junto con él**; las que ya estaban borradas individualmente antes permanecen en la papelera (marca `deleted_with_project` en la tarea).

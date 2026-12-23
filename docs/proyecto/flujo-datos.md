@@ -28,21 +28,21 @@ Todas las tablas propias de Foku usan el prefijo `foku_`. Una sola tabla `foku_t
 
 ### `foku_tasks`
 
-| Campo | Tipo | Notas |
-| --- | --- | --- |
-| `id` | bigint PK | Auto-incremental |
-| `user_id` | FK `users.id`, obligatorio | Tarea del usuario autenticado (Fortify) |
-| `project_id` | FK `foku_projects.id`, **obligatorio** | La tarea pertenece a un solo proyecto |
-| `title` | string | Obligatorio |
-| `description` | text nullable | Opcional |
-| `status` | string / enum | `pending`, `in_progress`, `completed` |
-| `is_important` | boolean | Eje de importancia (Eisenhower) |
-| `is_urgent` | boolean | Eje de urgencia (Eisenhower) |
-| `due_date` | date nullable | Opcional |
-| `completed_at` | timestamp nullable | Se marca al completar |
-| `deleted_at` | timestamp nullable | Soft deletes para la papelera |
-| `deleted_with_project` | boolean | Marca tareas borradas en cascada con su proyecto para restaurarlas solo con él |
-| `created_at` / `updated_at` | timestamps | Estándar de Laravel |
+| Campo                       | Tipo                                   | Notas                                                                          |
+| --------------------------- | -------------------------------------- | ------------------------------------------------------------------------------ |
+| `id`                        | bigint PK                              | Auto-incremental                                                               |
+| `user_id`                   | FK `users.id`, obligatorio             | Tarea del usuario autenticado (Fortify)                                        |
+| `project_id`                | FK `foku_projects.id`, **obligatorio** | La tarea pertenece a un solo proyecto                                          |
+| `title`                     | string                                 | Obligatorio                                                                    |
+| `description`               | text nullable                          | Opcional                                                                       |
+| `status`                    | string / enum                          | `pending`, `in_progress`, `completed`                                          |
+| `is_important`              | boolean                                | Eje de importancia (Eisenhower)                                                |
+| `is_urgent`                 | boolean                                | Eje de urgencia (Eisenhower)                                                   |
+| `due_date`                  | date nullable                          | Opcional                                                                       |
+| `completed_at`              | timestamp nullable                     | Se marca al completar                                                          |
+| `deleted_at`                | timestamp nullable                     | Soft deletes para la papelera                                                  |
+| `deleted_with_project`      | boolean                                | Marca tareas borradas en cascada con su proyecto para restaurarlas solo con él |
+| `created_at` / `updated_at` | timestamps                             | Estándar de Laravel                                                            |
 
 Índices sugeridos: `(user_id, status)`, `(user_id, is_important, is_urgent)`, `(user_id, project_id)`.
 
@@ -50,35 +50,35 @@ La tarea **no tiene `category_id` ni hereda categoría**: la categoría se obtie
 
 ### `foku_projects`
 
-| Campo | Tipo | Notas |
-| --- | --- | --- |
-| `id` | bigint PK | Auto-incremental |
-| `user_id` | FK `users.id`, obligatorio | Proyecto del usuario autenticado |
-| `name` | string | Obligatorio |
-| `description` | text nullable | Opcional |
-| `deleted_at` | timestamp nullable | Soft deletes (mismo comportamiento que tareas) |
-| `created_at` / `updated_at` | timestamps | Estándar de Laravel |
+| Campo                       | Tipo                       | Notas                                          |
+| --------------------------- | -------------------------- | ---------------------------------------------- |
+| `id`                        | bigint PK                  | Auto-incremental                               |
+| `user_id`                   | FK `users.id`, obligatorio | Proyecto del usuario autenticado               |
+| `name`                      | string                     | Obligatorio                                    |
+| `description`               | text nullable              | Opcional                                       |
+| `deleted_at`                | timestamp nullable         | Soft deletes (mismo comportamiento que tareas) |
+| `created_at` / `updated_at` | timestamps                 | Estándar de Laravel                            |
 
 Un proyecto puede tener **cero, una o varias categorías** (N:M); no lleva `category_id` directo.
 
 ### `foku_categories`
 
-| Campo | Tipo | Notas |
-| --- | --- | --- |
-| `id` | bigint PK | Auto-incremental |
-| `user_id` | FK `users.id`, obligatorio | Categoría del usuario autenticado |
-| `name` | string | Por ejemplo: freelance, empresa, familia, vida |
-| `created_at` / `updated_at` | timestamps | Sin `deleted_at`: no usa papelera |
+| Campo                       | Tipo                       | Notas                                          |
+| --------------------------- | -------------------------- | ---------------------------------------------- |
+| `id`                        | bigint PK                  | Auto-incremental                               |
+| `user_id`                   | FK `users.id`, obligatorio | Categoría del usuario autenticado              |
+| `name`                      | string                     | Por ejemplo: freelance, empresa, familia, vida |
+| `created_at` / `updated_at` | timestamps                 | Sin `deleted_at`: no usa papelera              |
 
 Al borrar una categoría se elimina definitivamente su fila y sus filas en `foku_category_project`; los proyectos asociados permanecen intactos.
 
 ### `foku_category_project` (tabla pivote N:M)
 
-| Campo | Tipo | Notas |
-| --- | --- | --- |
-| `category_id` | FK `foku_categories.id` | Categoría |
-| `project_id` | FK `foku_projects.id` | Proyecto |
-| `created_at` / `updated_at` | timestamps | Opcional |
+| Campo                       | Tipo                    | Notas     |
+| --------------------------- | ----------------------- | --------- |
+| `category_id`               | FK `foku_categories.id` | Categoría |
+| `project_id`                | FK `foku_projects.id`   | Proyecto  |
+| `created_at` / `updated_at` | timestamps              | Opcional  |
 
 - Un proyecto puede tener varias categorías; una categoría puede agrupar varios proyectos.
 - Las **tareas no tienen `category_id` ni heredan categoría**: solo se relacionan con su proyecto. La categoría se consulta a través de la relación `task → project → foku_categories`.
@@ -87,19 +87,19 @@ Al borrar una categoría se elimina definitivamente su fila y sus filas en `foku
 
 Mismos campos que `foku_tasks` **excepto `project_id` y `deleted_with_project`**:
 
-| Campo | Tipo | Notas |
-| --- | --- | --- |
-| `id` | bigint PK | Auto-incremental |
-| `user_id` | FK `users.id`, obligatorio | Del usuario autenticado |
-| `title` | string | Obligatorio |
-| `description` | text nullable | Opcional |
-| `status` | string / enum | `pending`, `in_progress`, `completed` |
-| `is_important` | boolean | Eje de importancia |
-| `is_urgent` | boolean | Eje de urgencia |
-| `due_date` | date nullable | Opcional |
-| `completed_at` | timestamp nullable | Se marca al completar |
-| `deleted_at` | timestamp nullable | Soft deletes para la papelera |
-| `created_at` / `updated_at` | timestamps | Estándar de Laravel |
+| Campo                       | Tipo                       | Notas                                 |
+| --------------------------- | -------------------------- | ------------------------------------- |
+| `id`                        | bigint PK                  | Auto-incremental                      |
+| `user_id`                   | FK `users.id`, obligatorio | Del usuario autenticado               |
+| `title`                     | string                     | Obligatorio                           |
+| `description`               | text nullable              | Opcional                              |
+| `status`                    | string / enum              | `pending`, `in_progress`, `completed` |
+| `is_important`              | boolean                    | Eje de importancia                    |
+| `is_urgent`                 | boolean                    | Eje de urgencia                       |
+| `due_date`                  | date nullable              | Opcional                              |
+| `completed_at`              | timestamp nullable         | Se marca al completar                 |
+| `deleted_at`                | timestamp nullable         | Soft deletes para la papelera         |
+| `created_at` / `updated_at` | timestamps                 | Estándar de Laravel                   |
 
 **TaskFlash es más un estado que una entidad final.** Al conectarla con un proyecto se convierte en una `Task` normal:
 
@@ -111,17 +111,17 @@ Mismos campos que `foku_tasks` **excepto `project_id` y `deleted_with_project`**
 
 ### `foku_notes` (Notas) — entidad separada
 
-| Campo | Tipo | Notas |
-| --- | --- | --- |
-| `id` | bigint PK | Auto-incremental |
-| `user_id` | FK `users.id`, obligatorio | Del usuario autenticado |
-| `title` | string | Obligatorio |
-| `content` | text nullable | Contenido de la nota |
-| `noteable_type` | string nullable | `Project`, `Task` o `null` (independiente) |
-| `noteable_id` | bigint nullable | ID del proyecto o tarea relacionada |
-| `deleted_at` | timestamp nullable | Soft deletes para la papelera |
-| `deleted_with_parent` | boolean | Marca notas borradas en cascada con su proyecto/tarea para restaurarlas solo con él |
-| `created_at` / `updated_at` | timestamps | Estándar de Laravel |
+| Campo                       | Tipo                       | Notas                                                                               |
+| --------------------------- | -------------------------- | ----------------------------------------------------------------------------------- |
+| `id`                        | bigint PK                  | Auto-incremental                                                                    |
+| `user_id`                   | FK `users.id`, obligatorio | Del usuario autenticado                                                             |
+| `title`                     | string                     | Obligatorio                                                                         |
+| `content`                   | text nullable              | Contenido de la nota                                                                |
+| `noteable_type`             | string nullable            | `Project`, `Task` o `null` (independiente)                                          |
+| `noteable_id`               | bigint nullable            | ID del proyecto o tarea relacionada                                                 |
+| `deleted_at`                | timestamp nullable         | Soft deletes para la papelera                                                       |
+| `deleted_with_parent`       | boolean                    | Marca notas borradas en cascada con su proyecto/tarea para restaurarlas solo con él |
+| `created_at` / `updated_at` | timestamps                 | Estándar de Laravel                                                                 |
 
 - Relación polimórfica opcional: una nota puede pertenecer a un proyecto, a una tarea individual o ser independiente (`noteable` nulo). **No se relaciona con TaskFlash.**
 - Un mismo destino puede tener varias notas (`Project hasMany notes`, `Task hasMany notes` mediante `morphMany`).
@@ -162,7 +162,7 @@ Las **TaskFlash** y las **Notas** tienen sus propios controladores, Form Request
 
 ## Editar datos (actualizar)
 
-1. `GET /tasks/{task}/edit` resuelve la tarea por *route model binding* (404 si no existe o está borrada) y verifica que pertenezca al usuario (Policy o consulta acotada).
+1. `GET /tasks/{task}/edit` resuelve la tarea por _route model binding_ (404 si no existe o está borrada) y verifica que pertenezca al usuario (Policy o consulta acotada).
 2. El controlador renderiza `tasks/edit` con la tarea actual como prop.
 3. El formulario precargado envía `PATCH /tasks/{task}` con Wayfinder (`update.form(task)`).
 4. `UpdateTaskRequest` valida; el controlador hace `$task->update($request->validated())`.

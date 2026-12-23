@@ -27,11 +27,11 @@ Este orden no implica que todas esas funciones ya estén terminadas.
 
 - **No es una app de trabajo en equipo.** Colaboración, asignación compartida de tareas y gestión de equipos no están implementadas ni confirmadas para la primera etapa.
 - Tampoco está establecido que la primera versión incluya:
-  - Apps nativas de escritorio o móviles.
-  - Sincronización en la nube entre dispositivos.
-  - Colaboración avanzada.
-  - Automatizaciones complejas.
-  - Todas las metodologías exploradas inicialmente.
+    - Apps nativas de escritorio o móviles.
+    - Sincronización en la nube entre dispositivos.
+    - Colaboración avanzada.
+    - Automatizaciones complejas.
+    - Todas las metodologías exploradas inicialmente.
 - La versión de escritorio podría evaluarse en el futuro; el primer objetivo es el navegador.
 
 ## Criterios para evaluar nuevas funcionalidades

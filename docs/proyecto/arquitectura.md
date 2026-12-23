@@ -2,16 +2,16 @@
 
 ## Stack seleccionado
 
-| Capa | Tecnología | Responsabilidad |
-| --- | --- | --- |
-| Backend | Laravel | Lógica de negocio, rutas, controladores, validaciones y acceso a datos |
-| Frontend | React | Interfaz y componentes interactivos |
-| Lenguaje frontend | TypeScript | Tipado estático y claridad |
-| Integración | Inertia.js | Conectar Laravel con páginas React sin API REST separada para la navegación principal |
-| Base de datos de desarrollo | MySQL | Persistencia de tareas y demás información |
-| Herramientas frontend | Vite | Servidor de desarrollo y compilación de recursos |
-| Control de versiones | Git | Historial y trabajo colaborativo |
-| Repositorio previsto | GitHub | Publicación del código y participación comunitaria |
+| Capa                        | Tecnología | Responsabilidad                                                                       |
+| --------------------------- | ---------- | ------------------------------------------------------------------------------------- |
+| Backend                     | Laravel    | Lógica de negocio, rutas, controladores, validaciones y acceso a datos                |
+| Frontend                    | React      | Interfaz y componentes interactivos                                                   |
+| Lenguaje frontend           | TypeScript | Tipado estático y claridad                                                            |
+| Integración                 | Inertia.js | Conectar Laravel con páginas React sin API REST separada para la navegación principal |
+| Base de datos de desarrollo | MySQL      | Persistencia de tareas y demás información                                            |
+| Herramientas frontend       | Vite       | Servidor de desarrollo y compilación de recursos                                      |
+| Control de versiones        | Git        | Historial y trabajo colaborativo                                                      |
+| Repositorio previsto        | GitHub     | Publicación del código y participación comunitaria                                    |
 
 ### Responsabilidades
 
@@ -77,9 +77,9 @@ Consultar correos, acceder a conversaciones, relacionar mensajes con tareas/proy
 
 - API oficiales de Gmail y Google Calendar.
 - Proyecto y credenciales en Google Cloud.
-- OAuth 2.0 con *scopes* mínimos y justificados.
+- OAuth 2.0 con _scopes_ mínimos y justificados.
 - Gestión segura de tokens de acceso y actualización; errores, revocación y expiración.
-- Se consideraron PKCE y flujo de retorno local (*loopback*) para app local; implementación exacta por diseñar y validar.
+- Se consideraron PKCE y flujo de retorno local (_loopback_) para app local; implementación exacta por diseñar y validar.
 - Las integraciones deben ser **opcionales**: Foku sigue siendo útil sin conectar Google.
 
 ## Distribución e instalación (futuro)

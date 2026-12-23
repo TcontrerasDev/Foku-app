@@ -2,7 +2,7 @@
 
 ## Resumen ejecutivo
 
-Foku es una aplicación web de productividad personal, de código abierto y orientada inicialmente a estudiantes y trabajadores independientes (*freelancers*). Reúne en un mismo lugar la gestión de tareas, proyectos, prioridades y tiempo.
+Foku es una aplicación web de productividad personal, de código abierto y orientada inicialmente a estudiantes y trabajadores independientes (_freelancers_). Reúne en un mismo lugar la gestión de tareas, proyectos, prioridades y tiempo.
 
 Idea central: **no existe un único método de productividad que funcione para todas las personas**. Foku no inventa un método nuevo ni obliga a seguir una metodología rígida; ofrece herramientas combinables y adaptables a distintos flujos de trabajo.
 

@@ -137,13 +137,13 @@ Objetivo: cerrar la experiencia y dejar la app lista para uso diario.
 
 ## Contrato backend de referencia
 
-| Módulo | Páginas Inertia | Rutas principales | Props principales |
-| --- | --- | --- | --- |
-| Categorías | `categories/index`, `create`, `edit` | `categories.*` | `categories`, `category` |
-| Proyectos | `projects/index`, `create`, `edit`, `trash` | `projects.*` | `projects`, `project`, `categories` (opciones) |
-| Tareas | `tasks/index`, `create`, `edit`, `trash`, `kanban`, `eisenhower` | `tasks.*` | `tasks`, `task`, `filters`, `projects`, `columns`, `quadrants` |
-| TaskFlash | `task-flashes/index`, `create`, `edit`, `trash` | `task-flashes.*` (incluye `convert` y `status`) | `taskFlashes`, `taskFlash`, `projects` (índice) |
-| Notas | `notes/index`, `create`, `edit`, `trash` | `notes.*` | `notes`, `note`, `projects`, `tasks` |
+| Módulo     | Páginas Inertia                                                  | Rutas principales                               | Props principales                                              |
+| ---------- | ---------------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------- |
+| Categorías | `categories/index`, `create`, `edit`                             | `categories.*`                                  | `categories`, `category`                                       |
+| Proyectos  | `projects/index`, `create`, `edit`, `trash`                      | `projects.*`                                    | `projects`, `project`, `categories` (opciones)                 |
+| Tareas     | `tasks/index`, `create`, `edit`, `trash`, `kanban`, `eisenhower` | `tasks.*`                                       | `tasks`, `task`, `filters`, `projects`, `columns`, `quadrants` |
+| TaskFlash  | `task-flashes/index`, `create`, `edit`, `trash`                  | `task-flashes.*` (incluye `convert` y `status`) | `taskFlashes`, `taskFlash`, `projects` (índice)                |
+| Notas      | `notes/index`, `create`, `edit`, `trash`                         | `notes.*`                                       | `notes`, `note`, `projects`, `tasks`                           |
 
 Los flashes de toast (`Inertia::flash('toast', ...)`) ya se muestran con `useFlashToast`; las acciones redirigen a índice, papelera o `tasks.edit` según el caso.
 

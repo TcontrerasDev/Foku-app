@@ -98,24 +98,24 @@ erDiagram
 
 ## Relaciones en palabras
 
-| Relación | Tipo | Regla |
-| --- | --- | --- |
-| User → Project | 1:N | Cada proyecto pertenece a un usuario |
-| User → Task / TaskFlash / Note / Category | 1:N | Todos los registros pertenecen al usuario autenticado |
-| Project → Task | 1:N | **Toda tarea pertenece a exactamente un proyecto** (`project_id` obligatorio) |
-| Project ↔ Category | N:M | Un proyecto puede tener **0, 1 o varias** categorías; una categoría agrupa varios proyectos. Pivote `foku_category_project` |
-| Note → Project / Task | 0..1 opcional (polimórfica) | `noteable_type` + `noteable_id` apuntan a un proyecto, una tarea o `null` (independiente). Nunca a TaskFlash |
-| TaskFlash → Task | Conversión | Al asignar un proyecto se crea la `Task` con los mismos campos + `project_id` y se elimina definitivamente la TaskFlash |
+| Relación                                  | Tipo                        | Regla                                                                                                                       |
+| ----------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| User → Project                            | 1:N                         | Cada proyecto pertenece a un usuario                                                                                        |
+| User → Task / TaskFlash / Note / Category | 1:N                         | Todos los registros pertenecen al usuario autenticado                                                                       |
+| Project → Task                            | 1:N                         | **Toda tarea pertenece a exactamente un proyecto** (`project_id` obligatorio)                                               |
+| Project ↔ Category                        | N:M                         | Un proyecto puede tener **0, 1 o varias** categorías; una categoría agrupa varios proyectos. Pivote `foku_category_project` |
+| Note → Project / Task                     | 0..1 opcional (polimórfica) | `noteable_type` + `noteable_id` apuntan a un proyecto, una tarea o `null` (independiente). Nunca a TaskFlash                |
+| TaskFlash → Task                          | Conversión                  | Al asignar un proyecto se crea la `Task` con los mismos campos + `project_id` y se elimina definitivamente la TaskFlash     |
 
 ## Papelera y borrado
 
-| Entidad | Soft delete | Papelera / restaurar | Borrado definitivo | Efecto en cascada |
-| --- | --- | --- | --- | --- |
-| Task | Sí | Sí | Sí | Borra/restaura las notas ligadas a la tarea (`deleted_with_parent`) |
-| Project | Sí | Sí | Sí | Borra/restaura sus tareas (`deleted_with_project`) y las notas del proyecto y de sus tareas (`deleted_with_parent`) |
-| TaskFlash | Sí | Sí | Sí | No tiene hijos. Al convertirse en Task se elimina definitivamente |
-| Note | Sí | Sí | Sí | — |
-| Category | No | No | Sí (permanente) | Elimina filas de `foku_category_project`; los proyectos no se borran |
+| Entidad   | Soft delete | Papelera / restaurar | Borrado definitivo | Efecto en cascada                                                                                                   |
+| --------- | ----------- | -------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Task      | Sí          | Sí                   | Sí                 | Borra/restaura las notas ligadas a la tarea (`deleted_with_parent`)                                                 |
+| Project   | Sí          | Sí                   | Sí                 | Borra/restaura sus tareas (`deleted_with_project`) y las notas del proyecto y de sus tareas (`deleted_with_parent`) |
+| TaskFlash | Sí          | Sí                   | Sí                 | No tiene hijos. Al convertirse en Task se elimina definitivamente                                                   |
+| Note      | Sí          | Sí                   | Sí                 | —                                                                                                                   |
+| Category  | No          | No                   | Sí (permanente)    | Elimina filas de `foku_category_project`; los proyectos no se borran                                                |
 
 **Regla de cascada:** al restaurar un proyecto o una tarea solo vuelven los registros borrados junto con él; los que ya estaban en la papelera individualmente antes permanecen allí. El borrado definitivo elimina también los registros asociados.
 

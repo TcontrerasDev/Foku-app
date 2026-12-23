@@ -36,7 +36,7 @@ Entidad **separada** (`TaskFlash` / `foku_task_flashes`) con los **mismos campos
 
 ### Papelera de tareas, proyectos, TaskFlash y Notas — backend implementado; frontend pendiente
 
-- **Tareas:** borrado lógico (*soft deletes*) con papelera que permite **restaurar** y **borrar definitivamente**.
+- **Tareas:** borrado lógico (_soft deletes_) con papelera que permite **restaurar** y **borrar definitivamente**.
 - **Proyectos:** mismo comportamiento. Al borrar un proyecto se borran sus tareas asociadas; al restaurarlo, las tareas vuelven; al borrarlo definitivamente, se eliminan también sus tareas.
 - **TaskFlash:** soft deletes con papelera, restauración y borrado definitivo.
 - **Notas:** soft deletes con papelera, restauración y borrado definitivo. Se borran en cascada con su proyecto o tarea y se restauran con él (solo las borradas en esa cascada; las borradas individualmente antes siguen en papelera).
@@ -75,16 +75,16 @@ Referencia conceptual, no secuencia obligatoria (el usuario adopta solo lo que l
 
 No todas deben convertirse en módulos independientes ni entrar en la primera versión.
 
-| Herramienta | Rol en Foku | Estado |
-| --- | --- | --- |
-| **GTD simplificado** | Base de organización: bandeja de entrada, tareas, proyectos personales, próximas acciones, revisión de pendientes | Referencia del núcleo |
-| **Matriz de Eisenhower** | Prioridad por importancia y urgencia, sobre las mismas tareas | Backend implementado; frontend pendiente |
-| **Kanban** | Seguimiento del estado (Pendiente / En progreso / Completada) | Backend implementado; frontend pendiente |
-| **Time Blocking** | Reservar bloques de tiempo; posible conexión con calendario interno y luego Google Calendar | Futuro |
-| **Pomodoro** | Sesiones de concentración y pausas como apoyo a la ejecución | Futuro / propuesto |
-| **Regla de los dos minutos** | Criterio o sugerencia en el flujo de tareas | No prioritaria |
-| **Método Ivy Lee** | Referencia para vista de planificación diaria con pocas tareas importantes | Futuro / propuesto |
-| **Diagrama de Gantt** | Posible visualización de tareas y plazos en proyectos | Alcance y prioridad por evaluar |
-| **Scrum, XP y Lean** | Exploradas inicialmente; asociadas a equipos/procesos de desarrollo | No decididas como módulos |
+| Herramienta                  | Rol en Foku                                                                                                       | Estado                                   |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| **GTD simplificado**         | Base de organización: bandeja de entrada, tareas, proyectos personales, próximas acciones, revisión de pendientes | Referencia del núcleo                    |
+| **Matriz de Eisenhower**     | Prioridad por importancia y urgencia, sobre las mismas tareas                                                     | Backend implementado; frontend pendiente |
+| **Kanban**                   | Seguimiento del estado (Pendiente / En progreso / Completada)                                                     | Backend implementado; frontend pendiente |
+| **Time Blocking**            | Reservar bloques de tiempo; posible conexión con calendario interno y luego Google Calendar                       | Futuro                                   |
+| **Pomodoro**                 | Sesiones de concentración y pausas como apoyo a la ejecución                                                      | Futuro / propuesto                       |
+| **Regla de los dos minutos** | Criterio o sugerencia en el flujo de tareas                                                                       | No prioritaria                           |
+| **Método Ivy Lee**           | Referencia para vista de planificación diaria con pocas tareas importantes                                        | Futuro / propuesto                       |
+| **Diagrama de Gantt**        | Posible visualización de tareas y plazos en proyectos                                                             | Alcance y prioridad por evaluar          |
+| **Scrum, XP y Lean**         | Exploradas inicialmente; asociadas a equipos/procesos de desarrollo                                               | No decididas como módulos                |
 
 **Criterio general:** tomar ideas útiles de distintas metodologías manteniendo orientación a productividad personal, sin convertirse en plataforma de gestión de equipos antes de existir necesidad e implementación reales.
