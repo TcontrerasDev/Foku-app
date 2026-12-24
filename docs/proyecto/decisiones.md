@@ -1,6 +1,6 @@
 # Decisiones y temas pendientes
 
-> Actualizado el 2026-12-21 con las decisiones confirmadas para el núcleo de tareas, proyectos, categorías, TaskFlash, Notas y papelera.
+> Actualizado el 2026-12-23 con el sistema de diseño de Foku (paleta, tipografía y tokens en Tailwind CSS). Decisiones confirmadas para el núcleo de tareas, proyectos, categorías, TaskFlash, Notas y papelera (2026-12-21).
 
 ## Decisiones y criterios confirmados
 
@@ -67,6 +67,14 @@
 - **TaskFlash:** soft deletes, papelera, restauración y borrado definitivo.
 - **Notas:** soft deletes, papelera, restauración y borrado definitivo.
 - **Categorías:** sin soft deletes ni papelera; el borrado es permanente.
+
+### Identidad visual y sistema de diseño
+
+- **Sistema de diseño de Foku** en Figma (archivo `L2whSZxjOv7eqv8tQZvCbd`, nodo `5:124`) como referencia visual oficial.
+- **Tipografía:** DM Sans en pesos 400, 500, 600 y 700, cargada con el plugin de fuentes de Laravel/Vite (`vite.config.ts`).
+- **Colores semánticos:** roles `bg`, `paper`, `line`, `ink`, `sub`, `brand`, `accent`, `red`, `orange`, `green`, `blue` y `gold` (progreso e indicadores), más tintes de estado (`violet`, `rose`, `cream`, `soft`, `mint`, `sky`, `strong`) y colores fijos de marca e ilustración (`lilac`, `lightBg`, `white`). Los roles cambian de valor entre tema claro y oscuro; la tarjeta Pomodoro también adapta `lightInk` y `velo-nocturno` (en claro, tinta `#292550` sin velo; en oscuro, velo nocturno `#140f3db2` y tinta `#ffffff`). Para láminas de muestra que combinan ambos temas a la vez existen los tonos locales `.foku-focus-tone-light` y `.foku-focus-tone-dark`.
+- **Tokens en Tailwind v4** (`resources/css/app.css`): variables crudas `--foku-*` por tema, alias de shadcn/ui apuntando a la paleta Foku, escala tipográfica (`text-title`, `text-metric`, `text-section`, `text-subtitle`, `text-body`, `text-control`, `text-action`, `text-meta`, `text-label`), radios de 6/8/10/12/16/24 px, espaciado base de 4 px (objetivo táctil de 44 px), breakpoints tablet 768 / laptop 1280 / escritorio 1440 px, sombra de tarjeta (`shadow-card`) y sombra de menús flotantes (`shadow-popover`). Incluye los tonos de interacción `muted`, `night` y `track`; `color/muted` se expone como `muted-ink` para no chocar con el `muted` de superficies de shadcn/ui.
+- **Tintes en tema oscuro:** la lámina oscura de Figma no define `violet`, `rose`, `cream`, `soft`, `mint`, `sky`, `strong` ni `gold`; se derivan mezclando el color semántico sobre `paper` (o reutilizando el tono cálido de `orange` para `gold`) y quedan documentados en `app.css` para validarlos visualmente al construir las pantallas.
 
 ## Propuestas (no decisiones definitivas)
 

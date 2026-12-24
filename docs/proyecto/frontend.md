@@ -1,6 +1,6 @@
 # Ruta de trabajo del frontend
 
-> Estado: **planificado** (2026-12-22). El backend del núcleo está implementado y probado; el frontend de Foku todavía no tiene páginas de dominio. Este documento ordena el trabajo del frontend sin comprometer fechas. Actualizar el estado de cada etapa cuando avance.
+> Estado: **planificado** (actualizado el 2026-12-23; base visual de la Etapa 0 implementada). El backend del núcleo está implementado y probado; el frontend de Foku todavía no tiene páginas de dominio. Este documento ordena el trabajo del frontend sin comprometer fechas. Actualizar el estado de cada etapa cuando avance.
 
 ## Objetivo y alcance
 
@@ -43,14 +43,20 @@ Fuera de esta ruta (no implementar sin pedido explícito):
 
 ## Etapas de trabajo
 
-### Etapa 0 — Fundaciones del frontend y navegación (planificado)
+### Etapa 0 — Fundaciones del frontend y navegación (parcialmente implementado)
 
 Objetivo: preparar la base compartida antes de construir módulos.
 
+**Implementado (2026-12-23):** sistema de diseño de Foku aplicado en `resources/css/app.css` (variables `--foku-*` claro/oscuro, alias de shadcn/ui, escala tipográfica DM Sans, radios, espaciado, breakpoints y sombras `shadow-card`/`shadow-popover`) y fuente DM Sans cargada en `vite.config.ts` (400–700); el fondo base de `app.blade.php` usa los colores del tema. Ver [decisiones.md](decisiones.md).
+
+También se implementaron los **componentes base del sistema de diseño** en `resources/js/components/foku/`: `FokuButton` (primario/secundario/terciario), `FokuInput`, `FokuSelect`, `FokuCheckbox`, `FokuPriorityBadge`, `FokuTaskStatusBadge`, `FokuNavItem`, `FokuProgress` (con tonos `brand`, `green`, `blue` y `gold`, y etiqueta opcional), `FokuProjectCard`, `FokuTaskCard` (checkbox controlado o no controlado y estado completada con tachado), `FokuToast` (éxito/error con cierre), `FokuTooltip` (burbuja estática o Radix con `trigger`), `FokuContextMenu` (acciones con navegación por teclado), `FokuEmptyState` (con acción), `FokuTaskDetailPanel` (panel lateral de detalle/edición con checkbox, descripción, filas de propiedades, notas editables y acciones), `FokuNewTaskModal` (modal de creación con título y descripción editables, propiedades rápidas y acciones), `FokuProjectPicker` (selector de proyecto con opción seleccionada, iconos por tono y navegación con flechas/Inicio/Fin), `FokuSidebar` (barra lateral de escritorio con identidad/marca, buscador con atajo, menú principal con badges, sección Organización con Categorías desplegable, proyectos recientes con tonos por color, preferencias, avatar y perfil; callbacks de navegación y estados activos), `FokuTopbar` (barra superior con icono y título de página, botón Enfoque, notificaciones con punto condicional y botón «Nueva tarea») y `FokuPomodoroCard` (tarjeta de presentación del Pomodoro con la ilustración de paisaje reutilizable, estados `idle`/`running`, tonos `auto`/`light`/`dark` —los tonos locales permiten combinar ambos temas en una misma lámina—, tiempo y botón «Iniciar enfoque»/«Pausar»; **no** implementa el temporizador), junto con `FokuBrand` (marca y nombre; tamaño `default` 31/39 y `compact` para la barra lateral), `FokuAvatar` (36×36, radio 18, con fallback de iniciales) y `FokuFocusLandscape` (paisaje 400×188 con cielo `#EAE8FF` incluido); `FokuSidebar` reutiliza `FokuBrand` y `FokuAvatar`. Los iconos de todas las láminas viven en `icons.tsx` como SVG inline con `currentColor` (incluye `FokuPauseIcon`; salvo la marca, el punto de notificaciones y la ilustración, con tokens/colores propios). `cn` extiende `tailwind-merge` con los tokens tipográficos Foku (`text-title`, `text-action`, `text-control`...) para que no se confundan con colores. Los controles usan estados normal/hover/focus/active/disabled/loading y tokens semánticos; `FokuSelect` usa Radix Select con un menú desplegable propio estilizado con tokens Foku (panel `paper` con borde `line`, radio de 12 px y sombra de tarjeta; opciones de 40 px con hover/foco en `soft`, opción seleccionada en `violet`/`accent-strong` con check, opción deshabilitada en `muted-ink`, scroll y navegación por teclado). La página temporal `design-system` (ruta pública `/design-system`, sin layout) reproduce las láminas «Controles e interacción», «Tarjetas y mensajes», «Crear y editar», «Navegación · Escritorio», «Foku · Identidad y recursos» y «Enfoque · Temas y estados» en claro y oscuro solo para validación visual; no es una página de dominio. El avatar de ejemplo de la lámina de navegación se guarda en `resources/js/assets/foku/avatar-lucia.png` (144×144).
+
+Pendiente de esta etapa:
+
 - Organizar tipos por dominio en `resources/js/types/` (`task`, `project`, `category`, `task-flash`, `note`, `filters`) y exportarlos desde `types/index.ts`.
-- Crear componentes compartidos de presentación y formulario: encabezado de página, estado vacío, diálogo de confirmación destructiva, badge de estado, indicador de importancia/urgencia, campo de formulario con error, selector de proyecto y barra de acciones de papelera.
+- Crear el resto de componentes compartidos de presentación y formulario: encabezado de página, diálogo de confirmación destructiva, campo de formulario con error, selector de proyecto, barra de acciones de papelera y variantes de dominio de las tarjetas y avisos.
 - Definir el patrón visual de páginas de listado, formulario y papelera para que todos los módulos sean consistentes.
-- Añadir la navegación de Foku en `app-sidebar.tsx` (secciones o grupos para Tareas, Kanban, Eisenhower, TaskFlash, Proyectos, Categorías, Notas y accesos a papelera), con estado activo y breadcrumbs.
+- Integrar `FokuSidebar` y `FokuTopbar` (componentes base ya disponibles en `/design-system`) en el shell real de la aplicación (layout/sidebar actual) con la navegación de Foku (secciones o grupos para Tareas, Kanban, Eisenhower, TaskFlash, Proyectos, Categorías, Notas y accesos a papelera), estado activo y breadcrumbs. `FokuPomodoroCard` queda como componente de presentación; el temporizador Pomodoro sigue fuera de alcance.
 - Verificar que el layout de la app funcione en móvil/escritorio, modo claro/oscuro y con los toasts existentes.
 
 Criterio de cierre: navegación y componentes base disponibles; `vp check` y `tsc --noEmit` sin errores.
@@ -154,4 +160,4 @@ Los flashes de toast (`Inertia::flash('toast', ...)`) ya se muestran con `useFla
 3. **Drag & drop en Kanban:** decidir si la primera versión usa acciones de estado y si más adelante se añade arrastre nativo o una dependencia aprobada.
 4. **Alcance del dashboard:** accesos rápidos con datos existentes o esperar a un endpoint de resumen con props diferidas.
 5. **Testing frontend:** no hay runner de tests JS configurado; si se quiere automatizar, proponer herramienta y pedir aprobación antes de añadir dependencias.
-6. **Identidad visual:** definir logo, paleta y tono visual de Foku antes o durante la etapa 0.
+6. **Identidad visual:** **tokens resueltos e implementados** (sistema de diseño de Figma aplicado en `app.css` y DM Sans). Los iconos, la marca y la ilustración del Pomodoro ya están integrados como SVG inline en los componentes base, y el avatar de ejemplo en `resources/js/assets/foku/avatar-lucia.png`. Queda pendiente integrar el resto de assets definitivos al construir las pantallas.

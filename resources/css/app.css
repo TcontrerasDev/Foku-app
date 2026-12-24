@@ -7,50 +7,213 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+/*
+ * Sistema de diseño Foku (Figma: nodo 5:124).
+ *
+ * Variables crudas por tema. Los alias de shadcn/ui y las utilidades de
+ * Tailwind se definen más abajo apuntando a estas variables, de modo que
+ * cambiar de tema claro a oscuro solo requiere alternar la clase `.dark`.
+ */
+:root {
+    color-scheme: light;
 
-    --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
+    /* Colores semánticos — tema claro */
+    --foku-bg: #f8f9fc;
+    --foku-paper: #ffffff;
+    --foku-line: #e6e8ef;
+    --foku-ink: #1c2031;
+    --foku-sub: #62697c;
+    --foku-brand: #6053e6;
+    --foku-accent: #5649da;
+    --foku-red: #bb4149;
+    --foku-orange: #a35e09;
+    --foku-green: #187b58;
+    --foku-blue: #3069bc;
+    --foku-gold: #e99c2c;
 
+    /* Tintes de estado y superficies */
+    --foku-violet: #eeecff;
+    --foku-rose: #ffedef;
+    --foku-cream: #fff3d9;
+    --foku-soft: #f2f4f8;
+    --foku-mint: #e3f7ee;
+    --foku-sky: #e7f1ff;
+    --foku-strong: #ced2de;
+
+    /* Tonos de interacción y control (Figma: color/muted, night y track) */
+    --foku-muted: #72798b;
+    --foku-night: #202438;
+    --foku-track: #edeff5;
+
+    /* Colores fijos de marca e ilustración */
+    --foku-lilac: #8376f3;
+    --foku-light-bg: #eae8ff;
+    --foku-white: #ffffff;
+
+    /*
+     * Tokens reactivos al tema: en claro la tarjeta Pomodoro usa tinta
+     * oscura sin velo; en oscuro, tinta blanca con velo nocturno.
+     */
+    --foku-light-ink: #292550;
+    --foku-velo-nocturno: #17123d00;
+
+    /* Alias de shadcn/ui → paleta Foku */
+    --background: var(--foku-bg);
+    --foreground: var(--foku-ink);
+    --card: var(--foku-paper);
+    --card-foreground: var(--foku-ink);
+    --popover: var(--foku-paper);
+    --popover-foreground: var(--foku-ink);
+    --primary: var(--foku-brand);
+    --primary-foreground: var(--foku-white);
+    --secondary: var(--foku-soft);
+    --secondary-foreground: var(--foku-ink);
+    --muted: var(--foku-soft);
+    --muted-foreground: var(--foku-sub);
+    --accent: var(--foku-violet);
+    --accent-foreground: var(--foku-accent);
+    --destructive: var(--foku-red);
+    --destructive-foreground: var(--foku-red);
+    --border: var(--foku-line);
+    --input: var(--foku-strong);
+    --ring: var(--foku-brand);
+    --chart-1: var(--foku-brand);
+    --chart-2: var(--foku-blue);
+    --chart-3: var(--foku-green);
+    --chart-4: var(--foku-orange);
+    --chart-5: var(--foku-red);
+    --sidebar: var(--foku-paper);
+    --sidebar-foreground: var(--foku-ink);
+    --sidebar-primary: var(--foku-brand);
+    --sidebar-primary-foreground: var(--foku-white);
+    --sidebar-accent: var(--foku-violet);
+    --sidebar-accent-foreground: var(--foku-accent);
+    --sidebar-border: var(--foku-line);
+    --sidebar-ring: var(--foku-brand);
+}
+
+.dark {
+    color-scheme: dark;
+
+    /* Colores semánticos — tema oscuro (lámina «Tema oscuro» de Figma) */
+    --foku-bg: #15161d;
+    --foku-paper: #1e202a;
+    --foku-line: #323542;
+    --foku-ink: #f5f6fa;
+    --foku-sub: #aeb5c9;
+    --foku-brand: #6d5eeb;
+    --foku-accent: #a79bff;
+    --foku-red: #ff989f;
+    --foku-orange: #f5bf6d;
+    --foku-green: #65d8a8;
+    --foku-blue: #87baff;
+    --foku-gold: #f5bf6d;
+
+    /*
+     * Tintes oscuros derivados: la lámina oscura no define estos roles, así que
+     * se calculan mezclando ~16 % del color semántico sobre --foku-paper (y
+     * ~7 % para --foku-soft) para conservar el contraste de las etiquetas.
+     */
+    --foku-violet: #34344c;
+    --foku-rose: #42333d;
+    --foku-cream: #403935;
+    --foku-soft: #2d2f39;
+    --foku-mint: #293d3e;
+    --foku-sky: #2f394c;
+    --foku-strong: #454a5e;
+
+    /* Tonos de interacción y control derivados para el tema oscuro */
+    --foku-muted: #7b8399;
+    --foku-night: #2f3450;
+    --foku-track: #2a2d38;
+
+    /* Colores fijos de marca e ilustración */
+    --foku-lilac: #8376f3;
+    --foku-light-bg: #eae8ff;
+    --foku-white: #ffffff;
+
+    /* Pomodoro en oscuro: velo nocturno sobre la ilustración y tinta blanca */
+    --foku-light-ink: #ffffff;
+    --foku-velo-nocturno: #140f3db2;
+}
+
+/*
+ * Tonos locales de la tarjeta Pomodoro (lámina «Enfoque · Temas y estados»).
+ * Permiten reproducir una tarjeta en tema claro y otra en tema oscuro dentro
+ * de la misma lámina sin depender de la clase `.dark` de la página.
+ */
+.foku-focus-tone-light {
+    --foku-light-ink: #292550;
+    --foku-velo-nocturno: #17123d00;
+    --foku-brand: #6053e6;
+}
+
+.foku-focus-tone-dark {
+    --foku-light-ink: #ffffff;
+    --foku-velo-nocturno: #140f3db2;
+    --foku-brand: #6d5eeb;
+}
+
+/*
+ * Utilidades de color. `inline` hace que las utilidades referencien
+ * directamente las variables crudas y respondan a `.dark`.
+ */
+@theme inline {
+    /* Paleta Foku: bg-bg, bg-paper, border-line, text-ink, text-sub... */
+    --color-bg: var(--foku-bg);
+    --color-paper: var(--foku-paper);
+    --color-line: var(--foku-line);
+    --color-ink: var(--foku-ink);
+    --color-sub: var(--foku-sub);
+    --color-brand: var(--foku-brand);
+    /* Figma color/accent; se evita colisión con el `accent` de shadcn/ui. */
+    --color-accent-strong: var(--foku-accent);
+    --color-red: var(--foku-red);
+    --color-orange: var(--foku-orange);
+    --color-green: var(--foku-green);
+    --color-blue: var(--foku-blue);
+    --color-gold: var(--foku-gold);
+    --color-violet: var(--foku-violet);
+    --color-rose: var(--foku-rose);
+    --color-cream: var(--foku-cream);
+    --color-soft: var(--foku-soft);
+    --color-mint: var(--foku-mint);
+    --color-sky: var(--foku-sky);
+    --color-strong: var(--foku-strong);
+    /* Se evita `muted` porque shadcn/ui ya lo usa para superficies (`bg-muted`). */
+    --color-muted-ink: var(--foku-muted);
+    --color-night: var(--foku-night);
+    --color-track: var(--foku-track);
+    --color-lilac: var(--foku-lilac);
+    --color-light-bg: var(--foku-light-bg);
+    --color-light-ink: var(--foku-light-ink);
+    --color-velo-nocturno: var(--foku-velo-nocturno);
+
+    /* Tokens de shadcn/ui (bg-background, text-foreground, bg-primary...) */
     --color-background: var(--background);
     --color-foreground: var(--foreground);
-
     --color-card: var(--card);
     --color-card-foreground: var(--card-foreground);
-
     --color-popover: var(--popover);
     --color-popover-foreground: var(--popover-foreground);
-
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
-
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
-
     --color-muted: var(--muted);
     --color-muted-foreground: var(--muted-foreground);
-
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
-
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
-
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
-
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
     --color-chart-3: var(--chart-3);
     --color-chart-4: var(--chart-4);
     --color-chart-5: var(--chart-5);
-
     --color-sidebar: var(--sidebar);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar-primary: var(--sidebar-primary);
@@ -61,75 +224,86 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
-:root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
-}
+@theme static {
+    /* Tipografía: DM Sans (regular 400, medium 500, semibold 600, bold 700) */
+    --font-sans:
+        'DM Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    /* Escala tipográfica Foku (Figma: Foku / Título, Métrica, Sección...) */
+    --text-title: 2rem;
+    --text-title--line-height: 2.5rem;
+    --text-title--letter-spacing: -0.03em;
+    --text-title--font-weight: 700;
+
+    --text-metric: 1.75rem;
+    --text-metric--line-height: 2.125rem;
+    --text-metric--letter-spacing: -0.03em;
+    --text-metric--font-weight: 700;
+
+    --text-section: 1.1875rem;
+    --text-section--line-height: 1.625rem;
+    --text-section--letter-spacing: -0.03em;
+    --text-section--font-weight: 700;
+
+    --text-subtitle: 1rem;
+    --text-subtitle--line-height: 1.375rem;
+    --text-subtitle--letter-spacing: 0em;
+    --text-subtitle--font-weight: 600;
+
+    --text-body: 0.875rem;
+    --text-body--line-height: 1.25rem;
+    --text-body--letter-spacing: 0em;
+    --text-body--font-weight: 400;
+
+    --text-control: 0.875rem;
+    --text-control--line-height: 1.25rem;
+    --text-control--letter-spacing: 0em;
+    --text-control--font-weight: 500;
+
+    --text-action: 0.875rem;
+    --text-action--line-height: 1.25rem;
+    --text-action--letter-spacing: 0em;
+    --text-action--font-weight: 600;
+
+    --text-meta: 0.8125rem;
+    --text-meta--line-height: 1.125rem;
+    --text-meta--letter-spacing: 0em;
+    --text-meta--font-weight: 500;
+
+    --text-label: 0.75rem;
+    --text-label--line-height: 1rem;
+    --text-label--letter-spacing: 0em;
+    --text-label--font-weight: 600;
+
+    /* Radios (Figma: radio/6, 8, 10, 12, 16, 24) */
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.625rem;
+    --radius-xl: 0.75rem;
+    --radius-2xl: 1rem;
+    --radius-3xl: 1.5rem;
+
+    /*
+     * Escala de espacio: base de 4 px. Equivalencias Tailwind →
+     * espacio/4 = p-1, /8 = p-2, /12 = p-3, /16 = p-4, /20 = p-5,
+     * /24 = p-6, /32 = p-8, /40 = p-10, /48 = p-12.
+     */
+    --spacing: 0.25rem;
+
+    /* Objetivo táctil mínimo de 44 px (size-touch, min-h-touch...) */
+    --spacing-touch: 2.75rem;
+
+    /* Adaptación por ancho (Figma: tablet 768, laptop 1280, escritorio 1440) */
+    --breakpoint-tablet: 48rem;
+    --breakpoint-laptop: 80rem;
+    --breakpoint-desktop: 90rem;
+
+    /* Sombra de tarjetas (drop-shadow 0 2px 2px #171a360a) */
+    --shadow-card: 0 2px 2px 0 rgb(23 26 54 / 0.04);
+
+    /* Sombra de menús flotantes (drop-shadow 0 6px 12px #171a361f) */
+    --shadow-popover: 0 6px 12px 0 rgb(23 26 54 / 0.12);
 }
 
 @layer base {
